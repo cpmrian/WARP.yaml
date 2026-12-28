@@ -1278,7 +1278,7 @@ const PROTOCOL_H2 = "MASQUE_H2";
 /** MASQUE over HTTP/3 协议标签。 */
 const PROTOCOL_H3 = "MASQUE_H3";
 /** 协议固定顺序：决定节点块顺序与节点名顺序。 */
-const PROTOCOL_ORDER = [PROTOCOL_AWG, PROTOCOL_H2, PROTOCOL_H3];
+const PROTOCOL_ORDER = [PROTOCOL_AWG]; // boss 2026-12-29: Hiddify 只留 WireGuard
 /** 端口合法区间（含两端）。 */
 const PORT_MIN = 1;
 const PORT_MAX = 65535;
@@ -2382,16 +2382,12 @@ function GetAmneziaWG(dev, endpoint, name = PROTOCOL_AWG) {
     return `
   - name: ${JSON.stringify(String(name))}
     type: wireguard
-    private-key: "${dev.privateKey}"${v6}
-    ip: 172.16.0.2
-    peers:
-      - server: ${yamlEndpointHost(target.ip)}
-        port: ${target.port}
-        public-key: "${dev.serverPublicKey || WG_SERVER_PUBLIC_KEY}"
-        reserved: [${reserved}]
-        allowed-ips: ${allowed}
-        persistent-keepalive: 25
-    amnezia-wg-option: ${awgObfsOption(dev, target)}
+    server: ${yamlEndpointHost(target.ip)}
+    port: ${target.port}
+    ip: 172.16.0.2${v6}
+    private-key: "${dev.privateKey}"
+    public-key: "${dev.serverPublicKey || WG_SERVER_PUBLIC_KEY}"
+    reserved: [${reserved}]
     mtu: ${CFG.mtu}
     udp: true
     remote-dns-resolve: true
@@ -4624,7 +4620,7 @@ async function handleSub(env, url, ua, includeIpv6 = false) {
                 resolveEndpoints(env, ua),
                 readChainNodes(env),
             ]);
-            body = 生成完整配置(wg, masque, vpnGateNodes, endpoints, includeIpv6, chainNodes);
+            body = 生成完整配置(wg, masque, [], endpoints, includeIpv6, []); // boss: 只留 WireGuard
         }
     } catch {
         // 凭证损坏同样不给提示，避免暴露内部状态
