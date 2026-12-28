@@ -4620,7 +4620,7 @@ async function handleSub(env, url, ua, includeIpv6 = false) {
                 resolveEndpoints(env, ua),
                 readChainNodes(env),
             ]);
-            body = 生成完整配置(wg, masque, [], endpoints, includeIpv6, []); // boss: 只留 WireGuard
+            body = 生成完整配置(wg, masque, [], endpoints, includeIpv6, chainNodes); // boss: WireGuard + 链式落地(CM代理池), 无 masque/openvpn
         }
     } catch {
         // 凭证损坏同样不给提示，避免暴露内部状态
